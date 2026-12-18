@@ -50,13 +50,16 @@ def add_reading_gaps(readings: pd.DataFrame) -> pd.DataFrame:
     Returns
     -------
     pandas.DataFrame
-        Readings with ``time_delta`` and nullable ``non_standard_gap`` columns.
+        Readings with ``time_delta`` in whole seconds (rounded to the nearest
+        second) and a nullable ``non_standard_gap`` column.
         Each gap is compared with the median of up to 10 previous positive
         time deltas. A flag is missing when no previous delta is available.
     """
     readings = readings.copy()
-    readings["time_delta"] = readings.index.to_series().diff()
-    delta_seconds = readings["time_delta"].dt.total_seconds()
+    readings["time_delta"] = (
+        readings.index.to_series().diff().dt.total_seconds().round().astype("Int64")
+    )
+    delta_seconds = readings["time_delta"]
     previous_deltas = delta_seconds.where(delta_seconds > 0).shift()
     expected_gap = previous_deltas.rolling(window=10, min_periods=1).median()
     valid_gap = delta_seconds.notna() & expected_gap.notna()
