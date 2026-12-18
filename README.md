@@ -7,6 +7,9 @@ in `pyproject.toml`, then run:
 python main.py data/Brewfather_ReadingsData_Batch_30_20261218.csv
 ```
 
+The plot is saved beside the CSV with the same name and a `.png` extension.
+An existing PNG at that path will be replaced.
+
 Edit the `PLOT_` settings at the top of `main.py` to customize the plot:
 
 - `PLOT_TRACES`: choose and order any of `battery`, `sg`, `temp`, `angle`, and `rssi`.

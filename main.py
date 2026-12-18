@@ -184,8 +184,11 @@ def main():
     df_batch = load_ispindel_batch(args.csv)
     df_batch = add_reading_gaps(df_batch)
     df_batch = filter_readings(df_batch)
-    plot_batch(df_batch)
-    plt.show()
+    figure = plot_batch(df_batch)
+    output_path = args.csv.with_suffix(".png")
+    figure.savefig(output_path, dpi=150)
+    plt.close(figure)
+    print(f"Saved plot to {output_path}")
 
 
 if __name__ == "__main__":
