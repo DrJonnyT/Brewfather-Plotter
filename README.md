@@ -17,10 +17,12 @@ Edit the `PLOT_` settings at the top of `main.py` to customize the plot:
 - `PLOT_START` and `PLOT_END`: use UTC timestamps such as `"2026-12-07 12:00"`, or `None` for automatic limits.
 - `PLOT_Y_LIMITS`: set `(minimum, maximum)` per trace; `None` chooses that limit automatically.
 - `PLOT_Y_SCALES`: choose `"linear"` or `"log"` per trace.
-- `PLOT_TIME_TICK_HOURS`: set an hour interval from 1 to 23, or `None` for automatic ticks.
+- `PLOT_TIME_MINOR_TICK_HOURS`: set the minor tick interval in hours (1 to 23), or `None` to omit minor ticks.
 
 For example, set `PLOT_TRACES = ("temp", "sg")` to show only temperature and
-specific gravity. Each trace has its own y-axis, and the panels share time in UTC.
+specific gravity. Each trace has its own y-axis, and the panels share time in UTC
+with date labels and vertical lines at midnight. A manually selected start time
+after midnight can leave the first partial day without a date label.
 Grey shading spans the readings on either side of a flagged long gap; its exact
 missing-reading times are unknown. Gaps are flagged when they exceed 1.5 times
 the median of up to 10 previous positive reading intervals.

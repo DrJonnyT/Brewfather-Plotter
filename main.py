@@ -6,6 +6,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.patches import Patch
+from matplotlib.ticker import MultipleLocator
 
 
 PLOT_TRACES = ("battery", "sg", "temp")
@@ -26,7 +27,7 @@ PLOT_Y_SCALES = {
     "angle": "linear",
     "rssi": "linear",
 }
-PLOT_TIME_TICK_HOURS = None
+PLOT_TIME_MINOR_TICK_HOURS = 6
 
 
 def load_ispindel_batch(csv_path: str | Path) -> pd.DataFrame:
@@ -164,6 +165,8 @@ def plot_batch(readings: pd.DataFrame):
         axis.set_yscale(PLOT_Y_SCALES.get(trace, "linear"))
         axis.set_ylim(*PLOT_Y_LIMITS.get(trace, (None, None)))
         axis.grid(axis="y", color="#e4e4e4", linewidth=0.7)
+        axis.grid(axis="x", which="major", color="black", linestyle=":", linewidth=0.7)
+        axis.tick_params(axis="x", which="major", length=7, width=1.2)
     axes[0, 0].set_title("iSpindel batch readings", loc="left", fontweight="bold")
     figure.legend(
         handles=[Patch(facecolor="#dedede", label="Missing readings")],
@@ -171,17 +174,24 @@ def plot_batch(readings: pd.DataFrame):
     )
     # Format the shared UTC time axis and apply optional date limits.
     time_axis = axes[-1, 0]
-    time_axis.set_xlabel("Time (UTC)")
-    if PLOT_TIME_TICK_HOURS is None:
-        locator = mdates.AutoDateLocator(tz=timezone.utc)
-    else:
-        locator = mdates.HourLocator(interval=PLOT_TIME_TICK_HOURS, tz=timezone.utc)
-    time_axis.xaxis.set_major_locator(locator)
-    time_axis.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator, tz=timezone.utc))
+    if PLOT_TIME_MINOR_TICK_HOURS is not None:
+        time_axis.xaxis.set_minor_locator(
+            MultipleLocator(PLOT_TIME_MINOR_TICK_HOURS / 24)
+        )
     start = pd.to_datetime(PLOT_START, utc=True) if PLOT_START is not None else None
     end = pd.to_datetime(PLOT_END, utc=True) if PLOT_END is not None else None
     if start is not None or end is not None:
         time_axis.set_xlim(left=start, right=end)
+    left, right = (pd.Timestamp(mdates.num2date(value, tz=timezone.utc)) for value in time_axis.get_xlim())
+    if start is None:
+        left = left.normalize()
+        time_axis.set_xlim(left=left)
+    dates = pd.date_range(left.ceil("D"), right.floor("D"), freq="D")
+    time_axis.set_xticks(mdates.date2num(dates.to_pydatetime()).astype(float))
+    time_axis.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d", tz=timezone.utc))
+    time_axis.tick_params(axis="x", labelrotation=90)
+    for label in time_axis.get_xticklabels():
+        label.set_horizontalalignment("center")
     return figure
 
 
