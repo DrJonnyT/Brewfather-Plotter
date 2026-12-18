@@ -15,7 +15,7 @@ def load_ispindel_batch(csv_path: str | Path) -> pd.DataFrame:
     Returns
     -------
     pandas.DataFrame
-        Readings sorted by ``timepoint`` in ascending order, with UTC
+        Readings indexed by ``timepoint`` in ascending order, with UTC
         timestamps and explicit numeric and string types. The redundant
         ``time`` column is omitted.
     """
@@ -36,7 +36,7 @@ def load_ispindel_batch(csv_path: str | Path) -> pd.DataFrame:
         },
     )
     readings["timepoint"] = pd.to_datetime(readings["timepoint"], utc=True)
-    return readings.drop(columns="time").sort_values("timepoint", kind="stable").reset_index(drop=True)
+    return readings.drop(columns="time").set_index("timepoint").sort_index(kind="stable")
 
 
 def main():
