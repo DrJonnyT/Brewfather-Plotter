@@ -164,6 +164,8 @@ def plot_batch(readings: pd.DataFrame):
         axis.set_ylabel(label)
         axis.set_yscale(PLOT_Y_SCALES.get(trace, "linear"))
         axis.set_ylim(*PLOT_Y_LIMITS.get(trace, (None, None)))
+        if trace == "sg":
+            axis.yaxis.set_major_formatter("{x:.3f}")
         axis.grid(axis="y", color="#e4e4e4", linewidth=0.7)
         axis.grid(axis="x", which="major", color="black", linestyle=":", linewidth=0.7)
         axis.tick_params(axis="x", which="major", length=7, width=1.2)
