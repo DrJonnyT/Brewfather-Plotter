@@ -156,7 +156,8 @@ def plot_batch(readings: pd.DataFrame):
             if gaps.iloc[position]:
                 axis.axvspan(
                     readings.index[position - 1], readings.index[position],
-                    color="#dedede", alpha=0.65, zorder=0,
+                    facecolor="#dedede", edgecolor="none", linewidth=0,
+                    alpha=0.65, zorder=0,
                 )
         # Apply the configured scale and limits to this measurement's panel.
         axis.set_ylabel(label)
