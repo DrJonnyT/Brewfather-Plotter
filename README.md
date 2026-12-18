@@ -4,7 +4,7 @@ Plot Brewfather iSpindel CSV readings with Python. Install the dependencies
 in `pyproject.toml`, then run:
 
 ```sh
-python main.py data/Brewfather_ReadingsData_Batch_30_20261218.csv
+python main.py data/[filename]
 ```
 
 The plot is saved beside the CSV with the same name and a `.png` extension.
@@ -26,3 +26,6 @@ after midnight can leave the first partial day without a date label.
 Grey shading spans the readings on either side of a flagged long gap; its exact
 missing-reading times are unknown. Gaps are flagged when they exceed 1.5 times
 the median of up to 10 previous positive reading intervals.
+
+## Example plot
+![Example plot showing time series of battery voltage, specific gravity, and temperature.](example_plot.png)
