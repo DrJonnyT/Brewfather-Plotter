@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 
 import pandas as pd
@@ -39,7 +40,9 @@ def load_ispindel_batch(csv_path: str | Path) -> pd.DataFrame:
 
 
 def main():
-    print("Hello from brewfather-plotter!")
+    parser = argparse.ArgumentParser(description="Plot Brewfather iSpindel batch readings.")
+    parser.add_argument("--csv", type=Path, required=True, help="Path to the readings CSV file")
+    args = parser.parse_args()
 
 
 if __name__ == "__main__":
