@@ -39,11 +39,28 @@ def load_ispindel_batch(csv_path: str | Path) -> pd.DataFrame:
     return readings.drop(columns="time").set_index("timepoint").sort_index(kind="stable")
 
 
+def filter_readings(readings: pd.DataFrame) -> pd.DataFrame:
+    """Keep the measurements of interest, indexed by timestamp.
+
+    Parameters
+    ----------
+    readings : pandas.DataFrame
+        iSpindel readings indexed by ``timepoint``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Battery, angle (tilt), specific gravity, temperature, and RSSI readings.
+    """
+    return readings[["battery", "angle", "sg", "temp", "rssi"]]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Plot Brewfather iSpindel batch readings.")
     parser.add_argument("csv", type=Path, help="Path to the readings CSV file")
     args = parser.parse_args()
     df_batch = load_ispindel_batch(args.csv)
+    df_batch = filter_readings(df_batch)
     print(df_batch.head())
 
 
