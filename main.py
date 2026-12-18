@@ -1,7 +1,31 @@
 import argparse
+from datetime import timezone
 from pathlib import Path
 
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.patches import Patch
+
+
+PLOT_TRACES = ("battery", "sg", "temp")
+PLOT_START = None
+PLOT_END = None
+PLOT_Y_LIMITS = {
+    "battery": (None, None),
+    "sg": (None, None),
+    "temp": (None, None),
+    "angle": (None, None),
+    "rssi": (None, None),
+}
+PLOT_Y_SCALES = {
+    "battery": "linear",
+    "sg": "linear",
+    "temp": "linear",
+    "angle": "linear",
+    "rssi": "linear",
+}
+PLOT_TIME_TICK_HOURS = None
 
 
 def load_ispindel_batch(csv_path: str | Path) -> pd.DataFrame:
@@ -85,6 +109,74 @@ def filter_readings(readings: pd.DataFrame) -> pd.DataFrame:
     return readings[["battery", "angle", "sg", "temp", "rssi", "time_delta", "non_standard_gap"]]
 
 
+def plot_batch(readings: pd.DataFrame):
+    """Plot selected batch measurements with gaps shaded in grey.
+
+    Parameters
+    ----------
+    readings : pandas.DataFrame
+        Filtered readings indexed by UTC timestamps, including gap flags.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Figure containing one time-aligned panel per selected measurement.
+    """
+    trace_styles = {
+        "battery": ("Battery (V)", "#0072B2"),
+        "sg": ("Specific gravity", "#D55E00"),
+        "temp": ("Temperature (C)", "#009E73"),
+        "angle": ("Tilt (degrees)", "#CC79A7"),
+        "rssi": ("RSSI (dBm)", "#555555"),
+    }
+    if not PLOT_TRACES:
+        raise ValueError("Select at least one measurement in PLOT_TRACES")
+    if any(trace not in trace_styles for trace in PLOT_TRACES):
+        raise ValueError("PLOT_TRACES contains an unknown measurement")
+    if readings.empty:
+        raise ValueError("Cannot plot an empty batch")
+
+    figure, axes = plt.subplots(
+        len(PLOT_TRACES), 1, sharex=True, squeeze=False,
+        figsize=(12, max(3, 2.4 * len(PLOT_TRACES))),
+        layout="constrained",
+    )
+    gaps = readings["non_standard_gap"].fillna(False).astype(bool)
+    segments = gaps.cumsum()
+    for axis, trace in zip(axes[:, 0], PLOT_TRACES):
+        label, color = trace_styles[trace]
+        for _, segment in readings[trace].groupby(segments, sort=False):
+            axis.plot(segment.index, segment, color=color, linewidth=1.5, marker=".", markersize=2)
+        for position in range(1, len(readings)):
+            if gaps.iloc[position]:
+                axis.axvspan(
+                    readings.index[position - 1], readings.index[position],
+                    color="#dedede", alpha=0.65, zorder=0,
+                )
+        axis.set_ylabel(label)
+        axis.set_yscale(PLOT_Y_SCALES.get(trace, "linear"))
+        axis.set_ylim(*PLOT_Y_LIMITS.get(trace, (None, None)))
+        axis.grid(axis="y", color="#e4e4e4", linewidth=0.7)
+    axes[0, 0].set_title("iSpindel batch readings", loc="left", fontweight="bold")
+    axes[0, 0].legend(
+        handles=[Patch(facecolor="#dedede", label="Missing readings")],
+        loc="upper right",
+    )
+    time_axis = axes[-1, 0]
+    time_axis.set_xlabel("Time (UTC)")
+    if PLOT_TIME_TICK_HOURS is None:
+        locator = mdates.AutoDateLocator(tz=timezone.utc)
+    else:
+        locator = mdates.HourLocator(interval=PLOT_TIME_TICK_HOURS, tz=timezone.utc)
+    time_axis.xaxis.set_major_locator(locator)
+    time_axis.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator, tz=timezone.utc))
+    start = pd.to_datetime(PLOT_START, utc=True) if PLOT_START is not None else None
+    end = pd.to_datetime(PLOT_END, utc=True) if PLOT_END is not None else None
+    if start is not None or end is not None:
+        time_axis.set_xlim(left=start, right=end)
+    return figure
+
+
 def main():
     parser = argparse.ArgumentParser(description="Plot Brewfather iSpindel batch readings.")
     parser.add_argument("csv", type=Path, help="Path to the readings CSV file")
@@ -92,7 +184,8 @@ def main():
     df_batch = load_ispindel_batch(args.csv)
     df_batch = add_reading_gaps(df_batch)
     df_batch = filter_readings(df_batch)
-    print(df_batch.head())
+    plot_batch(df_batch)
+    plt.show()
 
 
 if __name__ == "__main__":
