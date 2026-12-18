@@ -9,6 +9,7 @@ from matplotlib.patches import Patch
 
 
 PLOT_TRACES = ("battery", "sg", "temp")
+PLOT_FIGURE_SIZE = (12, 7.2)
 PLOT_START = None
 PLOT_END = None
 PLOT_Y_LIMITS = {
@@ -140,7 +141,7 @@ def plot_batch(readings: pd.DataFrame):
     # Give each selected measurement its own scale and a shared time axis.
     figure, axes = plt.subplots(
         len(PLOT_TRACES), 1, sharex=True, squeeze=False,
-        figsize=(12, max(3, 2.4 * len(PLOT_TRACES))),
+        figsize=PLOT_FIGURE_SIZE,
         layout="constrained",
     )
     # Split traces at flagged gaps so lines do not imply missing values.

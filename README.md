@@ -13,6 +13,7 @@ An existing PNG at that path will be replaced.
 Edit the `PLOT_` settings at the top of `main.py` to customize the plot:
 
 - `PLOT_TRACES`: choose and order any of `battery`, `sg`, `temp`, `angle`, and `rssi`.
+- `PLOT_FIGURE_SIZE`: set the figure's `(width, height)` in inches.
 - `PLOT_START` and `PLOT_END`: use UTC timestamps such as `"2026-12-07 12:00"`, or `None` for automatic limits.
 - `PLOT_Y_LIMITS`: set `(minimum, maximum)` per trace; `None` chooses that limit automatically.
 - `PLOT_Y_SCALES`: choose `"linear"` or `"log"` per trace.
