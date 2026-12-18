@@ -9,7 +9,7 @@ from matplotlib.patches import Patch
 
 
 PLOT_TRACES = ("battery", "sg", "temp")
-PLOT_FIGURE_SIZE = (12, 7.2)
+PLOT_FIGURE_SIZE = (8, 6)
 PLOT_START = None
 PLOT_END = None
 PLOT_Y_LIMITS = {
