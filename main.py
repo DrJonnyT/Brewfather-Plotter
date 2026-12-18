@@ -44,7 +44,7 @@ def main():
     parser.add_argument("csv", type=Path, help="Path to the readings CSV file")
     args = parser.parse_args()
     df_batch = load_ispindel_batch(args.csv)
-    df_batch.head()
+    print(df_batch.head())
 
 
 if __name__ == "__main__":
