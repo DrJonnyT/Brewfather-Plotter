@@ -39,6 +39,33 @@ def load_ispindel_batch(csv_path: str | Path) -> pd.DataFrame:
     return readings.drop(columns="time").set_index("timepoint").sort_index(kind="stable")
 
 
+def add_reading_gaps(readings: pd.DataFrame) -> pd.DataFrame:
+    """Calculate elapsed time and flag gaps longer than 1.5 times the median of the previous 10 readings.
+
+    Parameters
+    ----------
+    readings : pandas.DataFrame
+        Readings in chronological order, indexed by timepoint.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Readings with ``time_delta`` and nullable ``non_standard_gap`` columns.
+        Each gap is compared with the median of up to 10 previous positive
+        time deltas. A flag is missing when no previous delta is available.
+    """
+    readings = readings.copy()
+    readings["time_delta"] = readings.index.to_series().diff()
+    delta_seconds = readings["time_delta"].dt.total_seconds()
+    previous_deltas = delta_seconds.where(delta_seconds > 0).shift()
+    expected_gap = previous_deltas.rolling(window=10, min_periods=1).median()
+    valid_gap = delta_seconds.notna() & expected_gap.notna()
+    readings["non_standard_gap"] = (
+        delta_seconds.gt(expected_gap * 1.5).astype("boolean").where(valid_gap)
+    )
+    return readings
+
+
 def filter_readings(readings: pd.DataFrame) -> pd.DataFrame:
     """Keep the measurements of interest, indexed by timestamp.
 
@@ -50,9 +77,9 @@ def filter_readings(readings: pd.DataFrame) -> pd.DataFrame:
     Returns
     -------
     pandas.DataFrame
-        Battery, angle (tilt), specific gravity, temperature, and RSSI readings.
+        Battery, angle (tilt), specific gravity, temperature, RSSI, and gap data.
     """
-    return readings[["battery", "angle", "sg", "temp", "rssi"]]
+    return readings[["battery", "angle", "sg", "temp", "rssi", "time_delta", "non_standard_gap"]]
 
 
 def main():
@@ -60,6 +87,7 @@ def main():
     parser.add_argument("csv", type=Path, help="Path to the readings CSV file")
     args = parser.parse_args()
     df_batch = load_ispindel_batch(args.csv)
+    df_batch = add_reading_gaps(df_batch)
     df_batch = filter_readings(df_batch)
     print(df_batch.head())
 
