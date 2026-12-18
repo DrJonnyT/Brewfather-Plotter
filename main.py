@@ -43,6 +43,8 @@ def main():
     parser = argparse.ArgumentParser(description="Plot Brewfather iSpindel batch readings.")
     parser.add_argument("--csv", type=Path, required=True, help="Path to the readings CSV file")
     args = parser.parse_args()
+    readings = load_ispindel_batch(args.csv)
+    print(readings)
 
 
 if __name__ == "__main__":
