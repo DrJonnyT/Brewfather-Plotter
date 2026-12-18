@@ -165,9 +165,9 @@ def plot_batch(readings: pd.DataFrame):
         axis.set_ylim(*PLOT_Y_LIMITS.get(trace, (None, None)))
         axis.grid(axis="y", color="#e4e4e4", linewidth=0.7)
     axes[0, 0].set_title("iSpindel batch readings", loc="left", fontweight="bold")
-    axes[0, 0].legend(
+    figure.legend(
         handles=[Patch(facecolor="#dedede", label="Missing readings")],
-        loc="upper right",
+        loc="outside upper right",
     )
     # Format the shared UTC time axis and apply optional date limits.
     time_axis = axes[-1, 0]
