@@ -122,6 +122,7 @@ def plot_batch(readings: pd.DataFrame):
     matplotlib.figure.Figure
         Figure containing one time-aligned panel per selected measurement.
     """
+    # Define a colorblind-friendly color and axis label for each measurement.
     trace_styles = {
         "battery": ("Battery (V)", "#0072B2"),
         "sg": ("Specific gravity", "#D55E00"),
@@ -136,23 +137,27 @@ def plot_batch(readings: pd.DataFrame):
     if readings.empty:
         raise ValueError("Cannot plot an empty batch")
 
+    # Give each selected measurement its own scale and a shared time axis.
     figure, axes = plt.subplots(
         len(PLOT_TRACES), 1, sharex=True, squeeze=False,
         figsize=(12, max(3, 2.4 * len(PLOT_TRACES))),
         layout="constrained",
     )
+    # Split traces at flagged gaps so lines do not imply missing values.
     gaps = readings["non_standard_gap"].fillna(False).astype(bool)
     segments = gaps.cumsum()
     for axis, trace in zip(axes[:, 0], PLOT_TRACES):
         label, color = trace_styles[trace]
         for _, segment in readings[trace].groupby(segments, sort=False):
             axis.plot(segment.index, segment, color=color, linewidth=1.5, marker=".", markersize=2)
+        # Shade between the readings on either side of each gap.
         for position in range(1, len(readings)):
             if gaps.iloc[position]:
                 axis.axvspan(
                     readings.index[position - 1], readings.index[position],
                     color="#dedede", alpha=0.65, zorder=0,
                 )
+        # Apply the configured scale and limits to this measurement's panel.
         axis.set_ylabel(label)
         axis.set_yscale(PLOT_Y_SCALES.get(trace, "linear"))
         axis.set_ylim(*PLOT_Y_LIMITS.get(trace, (None, None)))
@@ -162,6 +167,7 @@ def plot_batch(readings: pd.DataFrame):
         handles=[Patch(facecolor="#dedede", label="Missing readings")],
         loc="upper right",
     )
+    # Format the shared UTC time axis and apply optional date limits.
     time_axis = axes[-1, 0]
     time_axis.set_xlabel("Time (UTC)")
     if PLOT_TIME_TICK_HOURS is None:
