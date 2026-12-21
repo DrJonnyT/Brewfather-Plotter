@@ -189,8 +189,15 @@ def plot_batch(readings: pd.DataFrame):
         left = left.normalize()
         time_axis.set_xlim(left=left)
     dates = pd.date_range(left.ceil("D"), right.floor("D"), freq="D")
-    time_axis.set_xticks(mdates.date2num(dates.to_pydatetime()).astype(float))
-    time_axis.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d", tz=timezone.utc))
+    if dates.empty:
+        locator = mdates.AutoDateLocator(tz=timezone.utc)
+        time_axis.xaxis.set_major_locator(locator)
+        time_axis.xaxis.set_major_formatter(
+            mdates.ConciseDateFormatter(locator, tz=timezone.utc)
+        )
+    else:
+        time_axis.set_xticks(mdates.date2num(dates.to_pydatetime()).astype(float))
+        time_axis.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d", tz=timezone.utc))
     time_axis.tick_params(axis="x", labelrotation=90)
     for label in time_axis.get_xticklabels():
         label.set_horizontalalignment("center")
